@@ -37,10 +37,6 @@ export class DocumentService {
     }
   ]);
 
-  get selectedCount(): number {
-    return this.documents().filter(d => d.selected).length;
-  }
-
   // Mock data for previews
   private pdfPreviewData: PdfPreviewData = {
     title: 'Service Agreement',
@@ -104,11 +100,6 @@ export class DocumentService {
 
   getImagePreview(_id?: number): ImagePreviewData {
     return this.imagePreviewData;
-  }
-
-  selectAll(): void {
-    const allSelected = this.documents().every(d => d.selected);
-    this.documents().forEach(d => (d.selected = !allSelected));
   }
 
   downloadDocument(doc: DocumentItem): void {

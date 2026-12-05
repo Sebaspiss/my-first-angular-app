@@ -2,18 +2,29 @@
   <p-card header="Document Selection">
     <div class="flex justify-between items-center mb-3">
       <div class="text-sm text-gray-500">Select documents to submit or manage</div>
-      <button pButton label="Select all" class="p-button-sm" (click)="selectAll()"></button>
+      <button
+        pButton
+        type="button"
+        [label]="allSelected() ? 'Deselect all' : 'Select all'"
+        class="p-button-sm"
+        (click)="toggleAll()">
+      </button>
     </div>
 
     <section class="space-y-2">
 
-      @for (doc of data; track doc.id) {
+      @for (doc of documents(); track doc.id) {
         <div
           class="flex items-center justify-between p-3 rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-blue-300 transition cursor-pointer"
-          (click)="doc.selected = !doc.selected">
+          (click)="toggle(doc.id)">
 
           <div class="flex items-center gap-3">
-            <p-checkbox [(ngModel)]="doc.selected" [binary]="true" (click)="$event.stopPropagation()"></p-checkbox>
+            <p-checkbox 
+            [ngModel]="isSelected(doc.id)"
+            [binary]="true" 
+            (ngModelChange)="toggle(doc.id)"
+            (click)="$event.stopPropagation()">
+            </p-checkbox>
             <div class="flex flex-col">
               <div class="font-medium text-gray-800">{{ doc.name }}</div>
               <div class="text-xs text-gray-400">{{ doc.type }} • {{ doc.size }}</div>
@@ -22,7 +33,11 @@
 
           <div class="flex items-center gap-4">
             <span class="text-xs text-gray-500 hidden sm:inline">{{ doc.date }}</span>
-            <button pButton icon="pi pi-eye" label="Open" class="p-button-outlined p-button-sm cursor-pointer" (click)="openDocument(doc); $event.stopPropagation()"></button>
+            <button pButton
+            icon="pi pi-eye"
+            label="Open"
+            class="p-button-outlined p-button-sm cursor-pointer"
+            (click)="open(doc); $event.stopPropagation()"></button>
           </div>
 
         </div>
@@ -32,31 +47,31 @@
     <p-divider></p-divider>
 
     <div class="flex justify-between items-center text-sm text-gray-600">
-      <div>Selected: {{ selectedCount }}</div>
+      <div>Selected: {{ selectedCount() }}</div>
     </div>
   </p-card>
 
   <!-- Document Viewer -->
   <p-dialog 
-    [header]="selectedDocumentName" 
-    [visible]="hasSelectedDocument" 
-    (visibleChange)="closeDocument()" 
+    [header]="openedDocument()?.name ?? ''" 
+    [visible]="openedDocument() !== null" 
+    (visibleChange)="close()" 
     [modal]="true" 
     [style]="{ width: '700px', maxHeight: '90vh' }"
     [draggable]="false"
     [resizable]="false">
     
-    @if (selectedDocument) {
+    @if (openedDocument(); as doc) {
       <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg flex items-center justify-center min-h-[350px]">
-        @switch (selectedDocument.type) {
+        @switch (doc.type) {
           @case ('PDF') {
-            <doc-pdf-preview [data]="documentService.getPdfPreview(selectedDocument.id)" />
+            <doc-pdf-preview [data]="documentService.getPdfPreview(doc.id)" />
           }
           @case ('Excel') {
-            <doc-excel-preview [data]="documentService.getExcelPreview(selectedDocument.id)" />
+            <doc-excel-preview [data]="documentService.getExcelPreview(doc.id)" />
           }
           @case ('Image') {
-            <doc-image-preview [data]="documentService.getImagePreview(selectedDocument.id)" />
+            <doc-image-preview [data]="documentService.getImagePreview(doc.id)" />
           }
         }
       </div>
@@ -64,11 +79,21 @@
 
     <ng-template #footer>
       <div class="flex justify-between items-center w-full pt-2">
-        <button pButton icon="pi pi-download" label="Download" class="p-button-sm cursor-pointer" 
-          (click)="downloadDocument(selectedDocument)">
+        @if (openedDocument(); as doc) {
+        <button
+        pButton
+        icon="pi pi-download"
+        label="Download"
+        class="p-button-sm cursor-pointer" 
+        (click)="download(doc)">
         </button>
-        <button pButton icon="pi pi-times" label="Close" class="p-button-outlined p-button-secondary p-button-sm cursor-pointer" 
-          (click)="closeDocument()">
+      }
+        <button
+        pButton
+        icon="pi pi-times"
+        label="Close"
+        class="p-button-outlined p-button-secondary p-button-sm cursor-pointer" 
+        (click)="close()">
         </button>
       </div>
     </ng-template>

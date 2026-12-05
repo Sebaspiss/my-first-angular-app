@@ -1,5 +1,5 @@
 <div class="px-5">
-    <p-tabs [value]="activeTab">
+    <p-tabs [value]="activeTab()">
         <p-tablist>
         @for (tab of tabs; track tab.route) {
             <p-tab [value]="tab.route" [routerLink]="tab.route" class="cursor-pointer">

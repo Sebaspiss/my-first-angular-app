@@ -1,14 +1,13 @@
 import { Component } from '@angular/core';
 import { RouterLinkActive, RouterLink } from '@angular/router';
-import { NavLinkIconDirective } from '@/layout/sidebar/nav-link-icon.directive';
 
 @Component({
     selector: 'app-sidebar',
     templateUrl: './sidebar.html',
-    imports: [RouterLink, RouterLinkActive, NavLinkIconDirective]
+    imports: [RouterLink, RouterLinkActive]
 })
 export class SideBar {
-    menuItems = [
+    protected readonly menuItems = [
         { label: 'Dashboard', route: '/dashboard', icon: 'pi pi-chart-line' },
         { label: 'Trade', route: '/trade', icon: 'pi pi-money-bill' },
         { label: 'Account', route: '/account', icon: 'pi pi-user' },

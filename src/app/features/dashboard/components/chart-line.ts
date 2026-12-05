@@ -1,94 +1,58 @@
-import { Component, OnInit, inject } from "@angular/core";
+import { Component, OnInit, computed, inject } from "@angular/core";
 import { UIChart } from 'primeng/chart';
 import { Card } from "primeng/card";
 import { ChartLineService } from "../services/chart-line.service";
 import { ChartPeriod } from "../models/chart-line.model";
+
+import type { ChartData, ChartOptions } from 'chart.js';
 
 @Component({
   selector: "chart-line",
   templateUrl: "./chart-line.html",
   imports: [UIChart, Card]
 })
-export class ChartLine implements OnInit {
+export class ChartLine {
   protected chartService = inject(ChartLineService);
 
-  data: any;
-  options: any;
+  protected readonly selectedPeriod = this.chartService.selectedPeriod;
+  private readonly theme = readThemeColors();
 
-  get selectedPeriod(): ChartPeriod {
-    return this.chartService.selectedPeriod();
-  }
+  protected readonly options: ChartOptions<'line'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: this.theme.text } } },
+    scales: {
+      x: { ticks: { color: this.theme.muted }, grid: { color: this.theme.border }, border: { display: false } },
+      y: { ticks: { color: this.theme.muted }, grid: { color: this.theme.border }, border: { display: false } }
+    }
+  };
 
-  ngOnInit() {
-    this.initChart();
-  }
-
-  initChart() {
-    const documentStyle = getComputedStyle(document.documentElement);
-    const textColor = documentStyle.getPropertyValue('--p-text-color');
-    const textColorSecondary = documentStyle.getPropertyValue('--p-text-muted-color');
-    const surfaceBorder = documentStyle.getPropertyValue('--p-content-border-color');
-
-    this.options = {
-      responsive: true,
-      maintainAspectRatio: false,
-      aspectRatio: 0.6,
-      plugins: {
-        legend: {
-          labels: {
-            color: textColor
-          }
-        }
-      },
-      scales: {
-        x: {
-          ticks: {
-            color: textColorSecondary
-          },
-          grid: {
-            color: surfaceBorder,
-            drawBorder: false
-          }
-        },
-        y: {
-          ticks: {
-            color: textColorSecondary
-          },
-          grid: {
-            color: surfaceBorder,
-            drawBorder: false
-          }
-        }
-      }
-    };
-
-    this.updateChartData();
-  }
-
-  selectPeriod(period: ChartPeriod): void {
-    this.chartService.setPeriod(period);
-    this.updateChartData();
-  }
-
-  updateChartData(): void {
-    const documentStyle = getComputedStyle(document.documentElement);
-    const seriesColors: Record<string, string> = {
-      'first-dataset': documentStyle.getPropertyValue('--p-cyan-500'),
-      'second-dataset': documentStyle.getPropertyValue('--p-gray-500')
-    };
-
-    const defaultColor = documentStyle.getPropertyValue('--p-cyan-500');
-    const chartData = this.chartService.chartData();
-
-    this.data = {
-      labels: chartData.labels,
-      datasets: chartData.datasets.map(ds => ({
+  protected readonly data = computed<ChartData<'line'>>(() => {
+    const chart = this.chartService.chartData();
+    return {
+      labels: chart.labels,
+      datasets: chart.datasets.map((ds, i) => ({
         label: ds.label,
         data: ds.data,
         fill: false,
-        borderColor: seriesColors[ds.id] ?? defaultColor,
+        borderColor: this.theme.series[i % this.theme.series.length],
         tension: 0.4
       }))
     };
+  });
+
+  protected selectPeriod(period: ChartPeriod): void {
+    this.chartService.setPeriod(period);
   }
+}
+
+function readThemeColors() {
+  const s = getComputedStyle(document.documentElement);
+  const v = (name: string) => s.getPropertyValue(name).trim();
+  return {
+    text: v('--p-text-color'),
+    muted: v('--p-text-muted-color'),
+    border: v('--p-content-border-color'),
+    series: [v('--p-cyan-500'), v('--p-gray-500')]
+  };
 }

@@ -13,21 +13,21 @@
         <button
           type="button"
           (click)="selectPeriod('1M')"
-          [class]="selectedPeriod === '1M' ? 'px-2 py-1 bg-white text-blue-600 rounded-md shadow-sm cursor-pointer' : 'px-2 py-1 cursor-pointer hover:text-gray-900 transition'"
+          [class]="selectedPeriod() === '1M' ? 'px-2 py-1 bg-white text-blue-600 rounded-md shadow-sm cursor-pointer' : 'px-2 py-1 cursor-pointer hover:text-gray-900 transition'"
           aria-label="1 month">
           1M
         </button>
         <button
           type="button"
           (click)="selectPeriod('6M')"
-          [class]="selectedPeriod === '6M' ? 'px-2 py-1 bg-white text-blue-600 rounded-md shadow-sm cursor-pointer ml-1' : 'px-2 py-1 cursor-pointer hover:text-gray-900 transition ml-1'"
+          [class]="selectedPeriod() === '6M' ? 'px-2 py-1 bg-white text-blue-600 rounded-md shadow-sm cursor-pointer ml-1' : 'px-2 py-1 cursor-pointer hover:text-gray-900 transition ml-1'"
           aria-label="6 months">
           6M
         </button>
         <button
           type="button"
           (click)="selectPeriod('1Y')"
-          [class]="selectedPeriod === '1Y' ? 'px-2 py-1 bg-white text-blue-600 rounded-md shadow-sm cursor-pointer ml-1' : 'px-2 py-1 cursor-pointer hover:text-gray-900 transition ml-1'"
+          [class]="selectedPeriod() === '1Y' ? 'px-2 py-1 bg-white text-blue-600 rounded-md shadow-sm cursor-pointer ml-1' : 'px-2 py-1 cursor-pointer hover:text-gray-900 transition ml-1'"
           aria-label="1 year">
           1Y
         </button>
@@ -36,6 +36,6 @@
   </ng-template>
   
   <div class="pt-2 h-[260px]">
-    <p-chart type="line" [data]="data" [options]="options" class="h-full block" />
+    <p-chart type="line" [data]="data()" [options]="options" class="h-full block" />
   </div>
 </p-card>

@@ -1,9 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Card } from 'primeng/card';
 import { Badge } from 'primeng/badge';
 import { Divider } from 'primeng/divider';
 import { Dialog } from 'primeng/dialog';
 import { ButtonDirective } from 'primeng/button';
+import { MessagesService } from '../services/messages.service';
+
+export type MessageStatus = 'new' | 'read';
+
+export interface Message {
+   id: number,
+   title: string,
+   preview: string,
+   date: Date,
+   status: MessageStatus
+}
 
 @Component({
   selector: 'messages',
@@ -16,57 +27,26 @@ import { ButtonDirective } from 'primeng/button';
   ],
   templateUrl: './messages.html'
 })
+
 export class Messages {
-  selectedMessage: any = null;
+  private readonly messagesService = inject(MessagesService);
 
-  data = [
-    {
-      id: '1',
-      title: 'Welcome!',
-      preview: 'Thank you for registering on our fintech trading platform. We are excited to have you on board.\n\nExplore your dashboard to start analyzing the market in real time.',
-      date: '05/30/2026',
-      status: 'new'
-    },
-    {
-      id: '2',
-      title: 'System Update',
-      preview: 'We have released new features to improve transaction security and speed.\n\nCheck your settings to manage customized notifications.',
-      date: '05/28/2026',
-      status: 'read'
-    },
-    {
-      id: '3',
-      title: 'Reminder',
-      preview: 'Remember to complete uploading your identity document in the profile section to unlock all account trading limits.',
-      date: '05/25/2026',
-      status: 'read'
-    }
-  ];
-  
-  get hasSelectedMessage(): boolean {
-    return this.selectedMessage !== null;
+  protected readonly messages = this.messagesService.messages;
+  protected readonly selectedId = signal<number | null>(null);
+  protected readonly selectedMessage = computed(
+    () => this.messages().find(m => m.id === this.selectedId()) ?? null
+  );
+
+  protected open(msg: Message): void {
+    this.selectedId.set(msg.id);
+    this.messagesService.markAsRead(msg.id);
   }
 
-  get isNewMessage(): boolean {
-    return this.selectedMessage?.status === 'new';
+  protected close(): void {
+    this.selectedId.set(null);
   }
 
-  get isReadMessage(): boolean {
-    return this.selectedMessage?.status === 'read';
-  }
-
-  messageSeverity(status: string): any {
+  protected severity(status: MessageStatus): 'danger' | 'success' {
     return status === 'new' ? 'danger' : 'success';
-  }
-
-  openMessage(msg: any) {
-    this.selectedMessage = msg;
-    if (msg.status === 'new') {
-      msg.status = 'read';
-    }
-  }
-
-  closeModal() {
-    this.selectedMessage = null;
   }
 }
